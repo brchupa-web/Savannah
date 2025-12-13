@@ -16,7 +16,7 @@
             color: #333;
         }
 
-        /* Container and Structure */
+        /* Container and Structure (Desktop/Default) */
         .container { 
             max-width: 750px; 
             margin: 40px auto; 
@@ -72,12 +72,12 @@
         }
         .form-group { 
             margin-bottom: 18px; 
-            display: flex; 
+            display: flex; /* Desktop side-by-side */
             align-items: center; 
         }
         .form-group label { 
             display: inline-block; 
-            width: 180px; 
+            width: 180px; /* Fixed width for desktop */
             font-weight: 600; 
             color: #34495e; 
             min-height: 20px;
@@ -86,7 +86,7 @@
             flex-grow: 1; 
         }
 
-        /* Input Fields */
+        /* Input Fields (Desktop/Default) */
         .form-group input[type="text"], 
         .form-group input[type="tel"], 
         .form-group input[type="email"], 
@@ -100,10 +100,10 @@
             transition: all 0.3s ease;
         }
         .form-group input[type="date"] {
-            width: 220px;
+            width: 220px; /* Specific desktop width */
         }
         .form-group input[type="number"] {
-            width: 120px;
+            width: 120px; /* Specific desktop width */
         }
         .form-group input:focus {
             border-color: #3498db; 
@@ -158,7 +158,7 @@
             background-color: #ffeaea !important; 
         }
         
-        /* Terms and Conditions List (Unchanged Aesthetics) */
+        /* Terms and Conditions List */
         .terms-list { 
             list-style: disc; 
             margin: 0 0 20px 30px; 
@@ -174,7 +174,7 @@
             color: #c0392b; 
         }
 
-        /* Section Acknowledgement Checkboxes (Unchanged Aesthetics) */
+        /* Section Acknowledgement Checkboxes */
         .acknowledgement-group {
             background-color: #f0f7ff; 
             border: 1px solid #cfe8ff;
@@ -202,7 +202,7 @@
         .section-checkbox:checked + span {
             color: #2ecc71; 
         }
-        /* Warning Note (Applied to both the submission and terms intro paragraphs) */
+        /* Warning Note */
         .warning-note {
             background-color: #fffbe6; 
             border: 1px solid #ffeeba;
@@ -213,7 +213,7 @@
             font-size: 0.95em;
         }
 
-        /* Submission Button (Unchanged Aesthetics) */
+        /* Submission Button */
         .submit-group { text-align: center; margin-top: 30px; }
         .submit-group button { 
             padding: 14px 30px; 
@@ -235,6 +235,62 @@
             color: #999999;
             cursor: not-allowed;
             pointer-events: none;
+        }
+
+        /* ================================== */
+        /* MOBILE OPTIMIZATION (Max-width 600px) */
+        /* ================================== */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            .container {
+                width: 100%;
+                margin: 10px 0;
+                padding: 15px;
+                box-shadow: none; /* Remove box-shadow for cleaner look on mobile */
+            }
+            h1 {
+                font-size: 1.8em;
+            }
+            h2 {
+                font-size: 1.1em;
+            }
+            h3, h4 {
+                margin-top: 20px;
+            }
+
+            .form-group {
+                flex-direction: column; /* Stack label and input/field */
+                align-items: stretch;
+            }
+            .form-group label {
+                width: auto; /* Label takes full width */
+                margin-bottom: 5px; /* Add space below label */
+            }
+            
+            /* Ensure all inputs take full width on mobile */
+            .form-group input[type="text"], 
+            .form-group input[type="tel"], 
+            .form-group input[type="email"],
+            .form-group input[type="date"], 
+            .form-group input[type="number"] {
+                width: 100% !important; /* Override specific fixed widths */
+            }
+
+            .total-fee-display .form-group {
+                flex-direction: row; /* Keep total fee label and span side-by-side */
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 0;
+            }
+            .total-fee-display label {
+                width: auto;
+                margin-bottom: 0;
+            }
+            .total-fee-display span {
+                text-align: right;
+            }
         }
     </style>
 </head>
@@ -265,7 +321,7 @@
             <div class="form-group">
                 <label for="unit-number">Unit Number:</label>
                 <div class="input-wrapper">
-                    <input type="text" id="unit-number" name="Unit_Number" class="mandatory" required style="width: 150px;">
+                    <input type="text" id="unit-number" name="Unit_Number" class="mandatory" required style="max-width: 150px;"> 
                     <div class="error-message" id="unit-number-error">Unit number must be 3 digits between 100 and 420.</div>
                 </div>
             </div>
@@ -301,7 +357,7 @@
             <div class="form-group">
                 <label for="num-days">Number of Days:</label>
                 <div class="input-wrapper">
-                    <input type="number" id="num-days" name="Number_of_Days" class="mandatory" required min="1" value="1" style="width: 120px;">
+                    <input type="number" id="num-days" name="Number_of_Days" class="mandatory" required min="1" value="1" style="max-width: 120px;">
                     <div class="error-message" id="num-days-error">Must book for at least 1 day.</div>
                 </div>
             </div>
@@ -730,7 +786,7 @@
 
             const termsList = checkedTermNames.join('\n');
             
-            // 3. Format the complete output string, including the calculated fee
+            // 3. Format the complete output string, including the calculated fee (with separators)
             const emailBody = [
                 "Name: " + name,
                 "Unit Number: " + unitNumber,
@@ -738,10 +794,10 @@
                 "Rental Start Date: " + formattedStartDate, 
                 "Number of Days: " + numDays,
                 "Rental End Date: " + formattedEndDate,
-                "---------------------------", // Added separator above total fee
+                "---------------------------",
                 "Total Rental Fee: $" + totalFee.toFixed(2), 
-                "---------------------------", // Added separator below total fee
-                "", // Added line space before Terms and Conditions
+                "---------------------------",
+                "", // Line space
                 "Terms and Conditions:",
                 termsList
             ].join('\n');
