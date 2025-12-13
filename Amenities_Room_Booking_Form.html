@@ -119,10 +119,9 @@
             display: none;
             padding-left: 2px;
         }
-        /* MODIFIED RULE: Removed background, padding, and changed color */
         .access-info span { 
             font-weight: 600; 
-            color: #34495e; /* Changed from #2ecc71 (green) to #34495e (dark blue-grey) */
+            color: #34495e; 
             background-color: transparent; 
             padding: 0;
             border-radius: 0;
@@ -203,7 +202,7 @@
         .section-checkbox:checked + span {
             color: #2ecc71; 
         }
-        /* Warning Note (Unchanged Aesthetics) */
+        /* Warning Note (Applied to both the submission and terms intro paragraphs) */
         .warning-note {
             background-color: #fffbe6; 
             border: 1px solid #ffeeba;
@@ -326,7 +325,8 @@
 
         <div class="section">
             <h3>Terms and Conditions (Required Acknowledgment)</h3>
-            <p>Please check the box for each section below to confirm your understanding and agreement with the terms listed.</p>
+            
+            <p class="warning-note">Please check the box for each section below to confirm your understanding and agreement with the terms listed.</p>
 
             <h4>Access and Use</h4>
             <ul class="terms-list">
@@ -738,7 +738,10 @@
                 "Rental Start Date: " + formattedStartDate, 
                 "Number of Days: " + numDays,
                 "Rental End Date: " + formattedEndDate,
+                "---------------------------", // Added separator above total fee
                 "Total Rental Fee: $" + totalFee.toFixed(2), 
+                "---------------------------", // Added separator below total fee
+                "", // Added line space before Terms and Conditions
                 "Terms and Conditions:",
                 termsList
             ].join('\n');
