@@ -5,81 +5,235 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Amenities Room Booking Form</title>
     <style>
-        body { font-family: Arial, sans-serif; line-height: 1.6; margin: 20px; background-color: #f4f4f9; }
-        .container { max-width: 800px; margin: auto; padding: 30px; border: 1px solid #ddd; background-color: #fff; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
-        h1, h2, h3, h4 { color: #2c3e50; border-bottom: 2px solid #ecf0f1; padding-bottom: 5px; margin-top: 20px; }
-        .section { margin-bottom: 30px; padding: 15px; border: 1px solid #e0e0e0; border-radius: 5px; background-color: #fcfcfc; }
-        .form-group { margin-bottom: 20px; display: flex; align-items: flex-start; /* Aligns items to the top for error message placement */ }
-        .form-group label { display: inline-block; width: 150px; font-weight: bold; color: #34495e; padding-top: 8px; /* Align with input padding */ }
-        .input-wrapper { width: calc(100% - 150px); } /* New wrapper to manage input and error together */
-        .form-group input[type="text"], .form-group input[type="tel"], .form-group input[type="email"], .form-group input[type="date"], .form-group input[type="number"] { 
+        /* General Reset and Body Styling */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            line-height: 1.6; 
+            margin: 0; 
+            padding: 20px;
+            background-color: #f7f9fc; /* Soft, very light blue-grey background */
+            color: #333;
+        }
+
+        /* Container and Structure */
+        .container { 
+            max-width: 750px; 
+            margin: 40px auto; 
+            padding: 40px; 
+            border: none; 
+            background-color: #ffffff; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); /* Softer, deeper shadow */
+        }
+        h1 { 
+            color: #2c3e50; 
+            border-bottom: 3px solid #3498db; /* Primary color separator */
+            padding-bottom: 10px; 
+            margin-bottom: 10px;
+            font-size: 2em;
+            font-weight: 600;
+        }
+        h2 {
+            color: #7f8c8d;
+            font-size: 1.2em;
+            font-weight: 400;
+            margin-top: -10px;
+            margin-bottom: 15px; 
+        }
+        h3, h4 { 
+            color: #34495e; 
+            border-bottom: 1px solid #e0e0e0; 
+            padding-bottom: 5px; 
+            margin-top: 30px; 
+            font-weight: 600;
+        }
+
+        /* Rental Rate Box Styling */
+        .rate-info {
+            background-color: #fffbe6; /* Light yellow background */
+            border: 1px solid #ffeb84;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 6px;
+            font-size: 0.95em;
+        }
+        .rate-info strong {
+            color: #856404;
+        }
+
+        /* Form Sections */
+        .section { 
+            margin-bottom: 30px; 
+            padding: 25px; 
+            border: 1px solid #e0e0e0; 
+            border-radius: 8px; 
+            background-color: #fefefe; 
+        }
+        .form-group { 
+            margin-bottom: 18px; 
+            display: flex; 
+            align-items: center; 
+        }
+        .form-group label { 
+            display: inline-block; 
+            width: 180px; 
+            font-weight: 600; 
+            color: #34495e; 
+            min-height: 20px;
+        }
+        .input-wrapper { 
+            flex-grow: 1; 
+        }
+
+        /* Input Fields */
+        .form-group input[type="text"], 
+        .form-group input[type="tel"], 
+        .form-group input[type="email"], 
+        .form-group input[type="date"], 
+        .form-group input[type="number"] { 
             border: 1px solid #ccc; 
-            padding: 8px; 
-            width: 100%; /* Fill the wrapper */
+            padding: 10px 12px; 
+            width: 100%; 
             box-sizing: border-box; 
-            border-radius: 3px;
-            /* Transition for smooth color change */
-            transition: background-color 0.3s, border-color 0.3s;
+            border-radius: 6px; 
+            transition: all 0.3s ease;
         }
         .form-group input[type="date"] {
-            width: 200px; /* Specific width for date picker */
+            width: 220px;
         }
         .form-group input[type="number"] {
-            width: 100px; /* Specific width for number input */
+            width: 120px;
         }
+        .form-group input:focus {
+            border-color: #3498db; 
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.4);
+            outline: none;
+        }
+
+        /* Error Messages and Status Colors */
         .error-message {
             color: #e74c3c;
-            font-size: 0.8em;
+            font-size: 0.85em;
             margin-top: 5px;
-            display: none; /* Hidden by default */
+            display: none;
+            padding-left: 2px;
         }
-        .access-info span { font-weight: bold; color: #e74c3c; }
-        .terms-list { list-style: disc; margin-left: 20px; font-size: 0.95em; }
-        .terms-list li { margin-bottom: 8px; }
-        .acknowledgment-checkbox { margin-top: 20px; }
-        .acknowledgment-checkbox input { margin-right: 10px; }
-        .submit-group { text-align: center; margin-top: 30px; }
-        .submit-group button { 
-            padding: 12px 25px; 
-            background-color: #3498db; 
-            color: white; 
-            border: none; 
-            border-radius: 5px; 
-            cursor: pointer; 
-            font-size: 1.1em;
-            transition: background-color 0.3s;
-        }
-        .submit-group button:hover { background-color: #2980b9; }
-        /* Grey out button when disabled */
-        .submit-group button:disabled {
-            background-color: #cccccc; /* Light Grey background */
-            color: #666666; /* Darker grey text */
-            cursor: not-allowed; /* Change cursor */
-            pointer-events: none; /* Prevents :hover state on some browsers */
-        }
-        .warning-note {
-            background-color: #fff3cd;
-            border: 1px solid #ffeeba;
-            color: #856404;
-            padding: 10px;
-            margin-bottom: 15px;
+        .access-info span { 
+            font-weight: 600; 
+            color: #2ecc71; 
+            background-color: #e6ffe6;
+            padding: 5px 10px;
             border-radius: 4px;
         }
 
-        /* CSS for mandatory fields */
+        /* Total Fee Display */
+        .total-fee-display {
+            background-color: #f0f7ff;
+            border-left: 5px solid #3498db;
+            padding: 10px 15px;
+            margin-top: 15px;
+        }
+        .total-fee-display label {
+            color: #3498db;
+            font-weight: 700;
+        }
+        .total-fee-display span {
+            color: #e74c3c;
+            font-size: 1.2em;
+            font-weight: 700;
+        }
+
+        /* Mandatory Fields Status */
         .mandatory {
-            background-color: #ffedd5; /* Light Orange - Default for required */
-            border-color: #ffa500; /* Orange border */
+            background-color: #fff8e1; 
+            border-color: #ffc107; 
         }
-        /* CSS for validated and filled fields */
         .mandatory.filled {
-            background-color: #e6ffe6; /* Light Green */
-            border-color: #4CAF50; /* Green border */
+            background-color: #e6ffe6; 
+            border-color: #2ecc71;
         }
-        /* Style for inputs that have invalid data */
         .mandatory.invalid {
-            border-color: #e74c3c !important; /* Red border for invalid */
-            background-color: #ffe8e6 !important; /* Very light red background */
+            border-color: #e74c3c !important; 
+            background-color: #ffeaea !important; 
+        }
+        
+        /* Terms and Conditions List (Unchanged Aesthetics) */
+        .terms-list { 
+            list-style: disc; 
+            margin: 0 0 20px 30px; 
+            font-size: 0.95em; 
+            padding-top: 5px; 
+        }
+        .terms-list li { 
+            margin-bottom: 8px; 
+            padding: 2px 0;
+            color: #555;
+        }
+        .terms-list li strong {
+            color: #c0392b; 
+        }
+
+        /* Section Acknowledgement Checkboxes (Unchanged Aesthetics) */
+        .acknowledgement-group {
+            background-color: #f0f7ff; 
+            border: 1px solid #cfe8ff;
+            padding: 12px 18px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+        .acknowledgement-group:hover {
+            background-color: #e4f1ff;
+        }
+        .acknowledgement-group label {
+            display: flex; 
+            align-items: center;
+            width: auto;
+            font-weight: 700;
+            color: #3498db; 
+            cursor: pointer;
+        }
+        .section-checkbox { 
+            margin-right: 12px; 
+            transform: scale(1.2);
+            accent-color: #3498db; 
+        }
+        .section-checkbox:checked + span {
+            color: #2ecc71; 
+        }
+        /* Warning Note (Unchanged Aesthetics) */
+        .warning-note {
+            background-color: #fffbe6; 
+            border: 1px solid #ffeeba;
+            color: #8a6d3b;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 6px;
+            font-size: 0.95em;
+        }
+
+        /* Submission Button (Unchanged Aesthetics) */
+        .submit-group { text-align: center; margin-top: 30px; }
+        .submit-group button { 
+            padding: 14px 30px; 
+            background-color: #3498db; 
+            color: white; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 1.15em;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        .submit-group button:hover:enabled { 
+            background-color: #2980b9; 
+            transform: translateY(-2px);
+        }
+        .submit-group button:disabled {
+            background-color: #cccccc;
+            color: #999999;
+            cursor: not-allowed;
+            pointer-events: none;
         }
     </style>
 </head>
@@ -89,12 +243,18 @@
     <h1>Amenities Room Booking Request</h1>
     <h2>Savannah Estates Condominium Corporation</h2>
     
+    <div class="rate-info">
+        <h3>Rental Rate Information</h3>
+        <p><strong>First Day Rate:</strong> $100 (Includes a one-time $50 cleaning fee + $50 daily rate)</p>
+        <p><strong>Additional Day Rate:</strong> $50 per day.</p>
+    </div>
+    
     <form id="bookingForm"> 
 	
         <div class="section">
             <h3>Renter Information</h3>
             <div class="form-group">
-                <label for="name">Name:</label>
+                <label for="name">Full Name:</label>
                 <div class="input-wrapper">
                     <input type="text" id="name" name="Name" class="mandatory" required>
                     <div class="error-message" id="name-error"></div>
@@ -112,13 +272,13 @@
             <div class="form-group">
                 <label for="phone">Phone Number:</label>
                 <div class="input-wrapper">
-                    <input type="tel" id="phone" name="Phone_Number" class="mandatory" required>
-                    <div class="error-message" id="phone-error">Please enter a valid 10-digit phone number (e.g., 555-555-5555).</div>
+                    <input type="tel" id="phone" name="Phone_Number" class="mandatory" required placeholder="(XXX)-XXX-XXXX">
+                    <div class="error-message" id="phone-error">Please enter a valid 10-digit phone number.</div>
                 </div>
             </div>
             
             <div class="form-group">
-                <label for="email">Email:</label>
+                <label for="email">Email Address:</label>
                 <div class="input-wrapper">
                     <input type="email" id="email" class="mandatory" required>
                     <div class="error-message" id="email-error">Please enter a valid email address.</div>
@@ -140,7 +300,7 @@
             <div class="form-group">
                 <label for="num-days">Number of Days:</label>
                 <div class="input-wrapper">
-                    <input type="number" id="num-days" name="Number_of_Days" class="mandatory" required min="1" value="1" style="width: 100px;">
+                    <input type="number" id="num-days" name="Number_of_Days" class="mandatory" required min="1" value="1" style="width: 120px;">
                     <div class="error-message" id="num-days-error">Must book for at least 1 day.</div>
                 </div>
             </div>
@@ -153,10 +313,19 @@
                 <label>Quiet Hours:</label>
                 <span>Begin at 11:00 p.m. each night.</span>
             </div>
+
+            <div class="total-fee-display">
+                <div class="form-group">
+                    <label>Calculated Total Fee:</label>
+                    <span id="total-fee">$100.00</span>
+                </div>
+            </div>
         </div>
 
         <div class="section">
             <h3>Terms and Conditions (Required Acknowledgment)</h3>
+            <p>Please check the box for each section below to confirm your understanding and agreement with the terms listed.</p>
+
             <h4>Access and Use</h4>
             <ul class="terms-list">
                 <li>The renter has exclusive use of the amenities room during the access hours listed above.</li>
@@ -164,43 +333,67 @@
                 <li>The room must be vacated no later than 2:00 a.m.</li>
                 <li><strong>Sleeping or remaining in the amenities room overnight is strictly prohibited.</strong></li>
             </ul>
-
+            <div class="acknowledgement-group">
+                <label for="check-access">
+                    <input type="checkbox" id="check-access" class="section-checkbox" required> 
+                    <span>I acknowledge and agree to the **Access and Use** terms.</span>
+                </label>
+            </div>
+						
             <h4>Cleaning and Property Removal</h4>
             <ul class="terms-list">
                 <li>The renter must remove all personal belongings at the end of the rental period.</li>
                 <li>The renter must leave the room in clean, orderly condition.</li>
                 <li>Additional cleaning costs may be charged to the renter if the room is not left in suitable condition.</li>
             </ul>
-
+            <div class="acknowledgement-group">
+                <label for="check-cleaning">
+                    <input type="checkbox" id="check-cleaning" class="section-checkbox" required> 
+                    <span>I acknowledge and agree to the **Cleaning and Property Removal** terms.</span>
+                </label>
+            </div>
+						
             <h4>Damages</h4>
             <ul class="terms-list">
                 <li>The renter accepts full responsibility for any damage to the amenities room, its furnishings, or equipment during the rental period.</li>
                 <li>All repair costs will be assessed back to the unit owner renting the room.</li>
             </ul>
-
+            <div class="acknowledgement-group">
+                <label for="check-damages">
+                    <input type="checkbox" id="check-damages" class="section-checkbox" required> 
+                    <span>I acknowledge and agree to the **Damages** terms.</span>
+                </label>
+            </div>
+						
             <h4>Compliance With Condo Rules</h4>
             <ul class="terms-list">
                 <li>All condominium bylaws, rules, and policies remain in effect during the rental.</li>
                 <li>Any violation may result in immediate termination of the rental and possible fines to the unit owner.</li>
             </ul>
-
+            <div class="acknowledgement-group">
+                <label for="check-rules">
+                    <input type="checkbox" id="check-rules" class="section-checkbox" required> 
+                    <span>I acknowledge and agree to the **Compliance With Condo Rules** terms.</span>
+                </label>
+            </div>
+						
+						
             <h4>Liability</h4>
             <ul class="terms-list">
                 <li>The condominium corporation is not responsible for lost, stolen, or damaged personal property.</li>
                 <li>The renter assumes full responsibility for guests and their conduct.</li>
             </ul>
+			<div class="acknowledgement-group">
+				<label for="check-liability">
+                    <input type="checkbox" id="check-liability" class="section-checkbox" required> 
+                    <span>I acknowledge and agree to the **Liability** terms.</span>
+				</label>
+			</div>
         </div>
 
         <div class="section">
-            <h3>Acknowledgment and Submission</h3>
+            <h3>Submission</h3>
             
-            <div class="acknowledgment-checkbox">
-                <input type="checkbox" id="agree" required>
-                <label for="agree">I have read, understand, and agree to all Terms and Conditions listed in this lease agreement.</label>
-            </div>
-
-			<br>
-			
 			<div class="warning-note">
 				Clicking "Submit" will open your computer's email program (e.g., Outlook, Gmail) with the completed form details. You will then need to send this email to the Amenities Room Booking Coordinator for approval.
 			</div>
@@ -215,39 +408,121 @@
 <script>
     document.addEventListener('DOMContentLoaded', (event) => {
         const mandatoryFields = document.querySelectorAll('.mandatory');
+        const sectionCheckboxes = document.querySelectorAll('.section-checkbox'); 
         const submitButton = document.getElementById('submitButton');
         const form = document.getElementById('bookingForm');
-        const unitNumberInput = document.getElementById('unit-number');
-        const phoneInput = document.getElementById('phone');
-        const emailInput = document.getElementById('email');
-        const agreementCheckbox = document.getElementById('agree');
         
         const startDateInput = document.getElementById('start-date');
         const numDaysInput = document.getElementById('num-days');
         const accessHoursDisplay = document.getElementById('access-hours-display');
+        const totalFeeDisplay = document.getElementById('total-fee');
+        const phoneInput = document.getElementById('phone'); 
+        
+        // Array of terms names used for the email output
+        const termSections = [
+            "Access and Use terms.",
+            "Cleaning and Property Removal terms.",
+            "Damages terms.",
+            "Compliance with Condo Rules terms.",
+            "Liability terms."
+        ];
 
-        // Helper function to format date for display (e.g., "Dec. 10, 2025")
-        // This function is now used for both the on-screen display AND the email output.
-        function formatDateForDisplay(dateString) {
-            if (!dateString) return null;
-            // Use 'T00:00:00' to correctly interpret the date regardless of local timezone offset
-            const date = new Date(dateString + 'T00:00:00'); 
-            const options = { month: 'short', day: 'numeric', year: 'numeric' };
-            return date.toLocaleDateString('en-US', options);
+        // --- PHONE FORMATTING FUNCTIONS ---
+        function formatPhoneInput(input) {
+            // 1. Strip all non-digit characters
+            let digits = input.value.replace(/\D/g, '');
+            let formattedNumber = '';
+
+            // 2. Apply the (***)-***-**** mask
+            if (digits.length > 0) {
+                formattedNumber += '(';
+                if (digits.length >= 3) {
+                    formattedNumber += digits.substring(0, 3) + ')-';
+                    if (digits.length >= 6) {
+                        formattedNumber += digits.substring(3, 6) + '-';
+                        if (digits.length >= 10) {
+                            formattedNumber += digits.substring(6, 10);
+                            digits = digits.substring(0, 10); // Limit to 10 digits
+                        } else {
+                            formattedNumber += digits.substring(6);
+                        }
+                    } else {
+                        formattedNumber += digits.substring(3);
+                    }
+                } else {
+                    formattedNumber += digits;
+                }
+            }
+            
+            input.value = formattedNumber;
         }
 
-        // NEW: Helper function to format phone number as XXX-XXX-XXXX
+        // Helper function to format phone number as (XXX)-XXX-XXXX for the *email*
         function formatPhoneNumberForEmail(rawPhone) {
-            const digits = rawPhone.replace(/\D/g, ''); // Strip all non-digits
+            const digits = rawPhone.replace(/\D/g, ''); 
             if (digits.length === 10) {
-                // Apply XXX-XXX-XXXX format
-                return `${digits.substring(0, 3)}-${digits.substring(3, 6)}-${digits.substring(6, 10)}`;
+                // ***MODIFIED HERE TO INCLUDE PARENTHESES AND DASHES***
+                return `(${digits.substring(0, 3)})-${digits.substring(3, 6)}-${digits.substring(6, 10)}`;
             }
-            // Return raw phone if validation somehow failed (safety fallback)
             return rawPhone; 
         }
+        // -------------------------------------
 
-        // Function to update date constraints and the access hours display
+
+        // --- Calculation Function ---
+        function calculateTotalFee(numDays) {
+            numDays = parseInt(numDays, 10);
+            if (isNaN(numDays) || numDays < 1) {
+                return 0;
+            }
+            
+            if (numDays === 1) {
+                return 100;
+            } else {
+                return 100 + (50 * (numDays - 1));
+            }
+        }
+        
+        // Helper function to format date for email and display (e.g., "Dec 25. 2025 at 10AM")
+        function formatDateForDisplay(dateString, isStart) {
+            if (!dateString) return null;
+            const date = new Date(dateString + 'T00:00:00'); 
+            const options = { month: 'short', day: 'numeric', year: 'numeric' };
+            let formattedDate = date.toLocaleDateString('en-US', options);
+            
+            // Fix formatting to match the desired output: "Dec 25. 2025"
+            formattedDate = formattedDate.replace(',', '.'); 
+            formattedDate = formattedDate.replace('. ', '.'); 
+            
+            const parts = formattedDate.split(/[.\s]/).filter(p => p);
+            if (parts.length >= 3) {
+                formattedDate = `${parts[0]}. ${parts[1]}. ${parts[2]}`;
+            } else {
+                 formattedDate = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                 formattedDate = formattedDate.replace(',', '.').replace('.', '.').replace('.', '.');
+            }
+            
+            // Add time based on whether it's the start date (10 AM) or calculated end date (2 AM)
+            if (isStart) {
+                return `${formattedDate} at 10AM`;
+            } else {
+                return `${formattedDate} at 2 AM`;
+            }
+        }
+
+        // Function to calculate end date (used for display and email)
+        function calculateEndDate(startDateStr, numDays) {
+            if (!startDateStr || numDays < 1) return null;
+            const startDate = new Date(startDateStr + 'T00:00:00');
+            
+            let rentalEndDay = new Date(startDate);
+            rentalEndDay.setDate(startDate.getDate() + numDays); 
+            
+            return rentalEndDay.toISOString().split('T')[0];
+        }
+
+
+        // Function to update date constraints and all calculated displays
         function updateDateLogic() {
             const today = new Date();
             const todayStr = today.toISOString().split('T')[0];
@@ -257,35 +532,34 @@
             const startDateValue = startDateInput.value;
             const numDaysValue = parseInt(numDaysInput.value, 10);
             
+            // 1. Update Fee Display
+            const totalFee = calculateTotalFee(numDaysValue);
+            totalFeeDisplay.textContent = `$${totalFee.toFixed(2)}`;
+            
+            // 2. Update Access Period Display
             if (startDateValue && numDaysValue >= 1) {
-                const startDate = new Date(startDateValue + 'T00:00:00');
-                
-                let rentalEndDay = new Date(startDate);
-                rentalEndDay.setDate(startDate.getDate() + numDaysValue); 
-                
-                const calculatedEndDateStr = rentalEndDay.toISOString().split('T')[0];
+                const calculatedEndDateStr = calculateEndDate(startDateValue, numDaysValue);
 
-                const formattedStartDate = formatDateForDisplay(startDateValue);
-                const formattedEndDate = formatDateForDisplay(calculatedEndDateStr);
+                const formattedStartDate = formatDateForDisplay(startDateValue, true); 
+                const formattedEndDate = formatDateForDisplay(calculatedEndDateStr, false); 
                 
-                accessHoursDisplay.textContent = `${formattedStartDate} at 10 AM till ${formattedEndDate} at 2 AM`;
+                accessHoursDisplay.textContent = `${formattedStartDate} till ${formattedEndDate}`;
 
             } else {
                 accessHoursDisplay.textContent = `Select start date and number of days to view access period.`;
             }
         }
         
-        // Validation functions (rest remain the same)
+        // Validation functions (Unit, Phone, Email, Dates)
         function validateUnitNumber(value) {
             const num = parseInt(value, 10);
             return value.length === 3 && num >= 100 && num <= 420;
         }
 
         function validatePhoneNumber(value) {
-            // Regex for 10 digits with optional separators (e.g., 555-555-5555, (555) 555-5555, 5555555555)
-            const regex = /^\(?(\d{3})\)?[-.\s]?(\d{3})[-.\s]?(\d{4})$/;
-            const strippedValue = value.replace(/\D/g, ''); // Remove all non-digits
-            return regex.test(value.trim()) && strippedValue.length === 10;
+            // Check for 10 digits regardless of formatting characters
+            const strippedValue = value.replace(/\D/g, '');
+            return strippedValue.length === 10;
         }
 
         function validateEmail(value) {
@@ -299,7 +573,6 @@
             const errorElement = document.getElementById(field.id + '-error');
             let isValid = value.length > 0;
             
-            // Custom non-date validation checks
             if (field.id === 'unit-number') {
                 isValid = validateUnitNumber(value);
             } else if (field.id === 'phone') {
@@ -325,7 +598,6 @@
                  }
             }
             
-            // Update visual state and error message
             if (!value || !isValid) {
                 field.classList.add('invalid');
                 field.classList.remove('filled');
@@ -349,13 +621,23 @@
         function updateSubmitButton() {
             let allFieldsValid = true;
             
+            // 1. Check all mandatory text/number/date fields
             mandatoryFields.forEach(field => {
                 if (!checkField(field)) {
                     allFieldsValid = false;
                 }
             });
 
-            if (allFieldsValid && agreementCheckbox.checked) {
+            // 2. Check all section acknowledgement checkboxes
+            let allTermsChecked = true;
+            sectionCheckboxes.forEach(checkbox => {
+                if (!checkbox.checked) {
+                    allTermsChecked = false;
+                }
+            });
+
+            // Enable if all fields are valid AND all terms sections are checked
+            if (allFieldsValid && allTermsChecked) {
                 submitButton.disabled = false;
             } else {
                 submitButton.disabled = true;
@@ -367,8 +649,19 @@
             field.addEventListener('input', updateSubmitButton);
             field.addEventListener('change', updateSubmitButton);
         });
-        agreementCheckbox.addEventListener('change', updateSubmitButton);
         
+        // Attach auto-formatter to phone input
+        phoneInput.addEventListener('input', function() {
+            formatPhoneInput(this);
+            updateSubmitButton();
+        });
+        
+        // Attach listeners to all individual section checkboxes
+        sectionCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateSubmitButton);
+        });
+        
+        // Update date logic/fee display when date or days change
         startDateInput.addEventListener('change', () => {
             updateDateLogic(); 
             updateSubmitButton(); 
@@ -383,7 +676,7 @@
             e.preventDefault(); 
 
             if (submitButton.disabled) {
-                alert('Please fill out all required fields correctly and agree to the terms.');
+                alert('Please fill out all required fields correctly and check all Terms and Conditions section boxes.');
                 updateSubmitButton();
                 return;
             }
@@ -393,31 +686,56 @@
             const unitNumber = document.getElementById('unit-number').value.trim();
             const rawPhone = document.getElementById('phone').value.trim();
             const startDate = document.getElementById('start-date').value;
-            const numDays = document.getElementById('num-days').value;
+            const numDays = parseInt(document.getElementById('num-days').value, 10);
 
-            // Apply formatting
-            const formattedPhone = formatPhoneNumberForEmail(rawPhone);
-            const formattedStartDate = formatDateForDisplay(startDate);
+            // Apply formatting and calculate end date
+            const formattedPhone = formatPhoneNumberForEmail(rawPhone); // Formatted for email: (XXX)-XXX-XXXX
+            const formattedStartDate = formatDateForDisplay(startDate, true); // 10AM
+            
+            const calculatedEndDateStr = calculateEndDate(startDate, numDays);
+            const formattedEndDate = formatDateForDisplay(calculatedEndDateStr, false); // 2 AM
+            
+            const totalFee = calculateTotalFee(numDays);
 
-            // 2. Format the output string exactly as requested
+
+            // 2. Build the Terms and Conditions list for the email body
+            const checkedTermNames = Array.from(sectionCheckboxes)
+                .filter(checkbox => checkbox.checked)
+                .map(checkbox => {
+                    if (checkbox.id === 'check-access') return "Access and Use terms.";
+                    if (checkbox.id === 'check-cleaning') return "Cleaning and Property Removal terms.";
+                    if (checkbox.id === 'check-damages') return "Damages terms.";
+                    if (checkbox.id === 'check-rules') return "Compliance with Condo Rules terms.";
+                    if (checkbox.id === 'check-liability') return "Liability terms.";
+                    return "Unknown Term.";
+                })
+                // ***MODIFIED HERE TO USE "Acknowledged"***
+                .map(term => `* Acknowledged ${term}`); 
+
+            const termsList = checkedTermNames.join('\n');
+            
+            // 3. Format the complete output string, including the calculated fee
             const emailBody = [
                 "Name: " + name,
                 "Unit Number: " + unitNumber,
                 "Phone Number: " + formattedPhone, 
                 "Rental Start Date: " + formattedStartDate, 
                 "Number of Days: " + numDays,
-                "Terms and Conditions: Read and Acknowledged"
+                "Rental End Date: " + formattedEndDate,
+                "Total Rental Fee: $" + totalFee.toFixed(2), 
+                "Terms and Conditions:",
+                termsList
             ].join('\n');
             
-            // 3. Encode the body for the mailto URL
+            // 4. Encode the body for the mailto URL
             const encodedBody = encodeURIComponent(emailBody);
             
-            // 4. Construct the final mailto URL
+            // 5. Construct the final mailto URL
             const mailtoRecipient = 'bruce24444@hotmail.com';
             const mailtoSubject = encodeURIComponent('Amenities Room Booking Request');
             const mailtoUrl = `mailto:${mailtoRecipient}?subject=${mailtoSubject}&body=${encodedBody}`;
             
-            // 5. Navigate
+            // 6. Navigate
             window.location.href = mailtoUrl;
         });
 
