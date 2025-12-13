@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Amenities Room Booking Form</title>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <style>
         /* General Reset and Body Styling */
         body { 
@@ -394,6 +395,16 @@
         <div class="section">
             <h3>Submission</h3>
             
+            <div class="form-group" style="justify-content: center; margin-bottom: 25px;">
+                <div class="g-recaptcha" 
+                     data-sitekey="6Le-wvkSAAAAAPBseOkb-thl_A_f_rW_e2QO6kt" 
+                     data-callback="recaptchaCallback">
+                </div>
+            </div>
+            <p style="text-align: center; font-size: 0.8em; color: #e74c3c; margin-top: -15px; font-weight: 600;">
+                **CRITICAL:** The `data-sitekey` used above is Google's **test key**. You MUST replace it with your own production reCAPTCHA v2 site key for production use on your GitHub Pages site.
+            </p>
+            
 			<div class="warning-note">
 				Clicking "Submit" will open your computer's email program (e.g., Outlook, Gmail) with the completed form details. You will then need to send this email to the Amenities Room Booking Coordinator for approval.
 			</div>
@@ -406,6 +417,17 @@
 </div>
 
 <script>
+    // Variables used to securely connect the global reCAPTCHA callback to the local update function
+    let internalUpdateSubmitButton;
+
+    // 3. GLOBAL CALLBACK FUNCTION FOR RECAPTCHA
+    // This must be a global function for the reCAPTCHA API to call it upon successful verification
+    window.recaptchaCallback = function() {
+        if (internalUpdateSubmitButton) {
+            internalUpdateSubmitButton();
+        }
+    };
+
     document.addEventListener('DOMContentLoaded', (event) => {
         const mandatoryFields = document.querySelectorAll('.mandatory');
         const sectionCheckboxes = document.querySelectorAll('.section-checkbox'); 
@@ -418,22 +440,11 @@
         const totalFeeDisplay = document.getElementById('total-fee');
         const phoneInput = document.getElementById('phone'); 
         
-        // Array of terms names used for the email output
-        const termSections = [
-            "Access and Use terms.",
-            "Cleaning and Property Removal terms.",
-            "Damages terms.",
-            "Compliance with Condo Rules terms.",
-            "Liability terms."
-        ];
-
         // --- PHONE FORMATTING FUNCTIONS ---
         function formatPhoneInput(input) {
-            // 1. Strip all non-digit characters
             let digits = input.value.replace(/\D/g, '');
             let formattedNumber = '';
 
-            // 2. Apply the (***)-***-**** mask
             if (digits.length > 0) {
                 formattedNumber += '(';
                 if (digits.length >= 3) {
@@ -442,7 +453,7 @@
                         formattedNumber += digits.substring(3, 6) + '-';
                         if (digits.length >= 10) {
                             formattedNumber += digits.substring(6, 10);
-                            digits = digits.substring(0, 10); // Limit to 10 digits
+                            digits = digits.substring(0, 10); 
                         } else {
                             formattedNumber += digits.substring(6);
                         }
@@ -461,7 +472,6 @@
         function formatPhoneNumberForEmail(rawPhone) {
             const digits = rawPhone.replace(/\D/g, ''); 
             if (digits.length === 10) {
-                // ***MODIFIED HERE TO INCLUDE PARENTHESES AND DASHES***
                 return `(${digits.substring(0, 3)})-${digits.substring(3, 6)}-${digits.substring(6, 10)}`;
             }
             return rawPhone; 
@@ -476,6 +486,8 @@
                 return 0;
             }
             
+            // $100 for the first day (includes $50 daily + $50 cleaning)
+            // $50 for each additional day (daily rate only)
             if (numDays === 1) {
                 return 100;
             } else {
@@ -483,14 +495,13 @@
             }
         }
         
-        // Helper function to format date for email and display (e.g., "Dec 25. 2025 at 10AM")
+        // Helper function to format date for email and display
         function formatDateForDisplay(dateString, isStart) {
             if (!dateString) return null;
             const date = new Date(dateString + 'T00:00:00'); 
             const options = { month: 'short', day: 'numeric', year: 'numeric' };
             let formattedDate = date.toLocaleDateString('en-US', options);
             
-            // Fix formatting to match the desired output: "Dec 25. 2025"
             formattedDate = formattedDate.replace(',', '.'); 
             formattedDate = formattedDate.replace('. ', '.'); 
             
@@ -502,7 +513,6 @@
                  formattedDate = formattedDate.replace(',', '.').replace('.', '.').replace('.', '.');
             }
             
-            // Add time based on whether it's the start date (10 AM) or calculated end date (2 AM)
             if (isStart) {
                 return `${formattedDate} at 10AM`;
             } else {
@@ -510,7 +520,7 @@
             }
         }
 
-        // Function to calculate end date (used for display and email)
+        // Function to calculate end date
         function calculateEndDate(startDateStr, numDays) {
             if (!startDateStr || numDays < 1) return null;
             const startDate = new Date(startDateStr + 'T00:00:00');
@@ -557,7 +567,6 @@
         }
 
         function validatePhoneNumber(value) {
-            // Check for 10 digits regardless of formatting characters
             const strippedValue = value.replace(/\D/g, '');
             return strippedValue.length === 10;
         }
@@ -635,14 +644,25 @@
                     allTermsChecked = false;
                 }
             });
+            
+            // 3. CHECK RECAPTCHA STATUS
+            let recaptchaSolved = false;
+            if (typeof grecaptcha !== 'undefined' && grecaptcha.getResponse().length !== 0) {
+                recaptchaSolved = true;
+            }
 
-            // Enable if all fields are valid AND all terms sections are checked
-            if (allFieldsValid && allTermsChecked) {
+
+            // Enable if all fields are valid AND all terms sections are checked AND reCAPTCHA is solved
+            if (allFieldsValid && allTermsChecked && recaptchaSolved) {
                 submitButton.disabled = false;
             } else {
                 submitButton.disabled = true;
             }
         }
+        
+        // Expose the function so the global recaptchaCallback can use it
+        internalUpdateSubmitButton = updateSubmitButton;
+
 
         // Attach event listeners
         mandatoryFields.forEach(field => {
@@ -650,18 +670,15 @@
             field.addEventListener('change', updateSubmitButton);
         });
         
-        // Attach auto-formatter to phone input
         phoneInput.addEventListener('input', function() {
             formatPhoneInput(this);
             updateSubmitButton();
         });
         
-        // Attach listeners to all individual section checkboxes
         sectionCheckboxes.forEach(checkbox => {
             checkbox.addEventListener('change', updateSubmitButton);
         });
         
-        // Update date logic/fee display when date or days change
         startDateInput.addEventListener('change', () => {
             updateDateLogic(); 
             updateSubmitButton(); 
@@ -675,8 +692,9 @@
         form.addEventListener('submit', function(e) {
             e.preventDefault(); 
 
+            // Final check on submission (mostly for reCAPTCHA if it expires)
             if (submitButton.disabled) {
-                alert('Please fill out all required fields correctly and check all Terms and Conditions section boxes.');
+                alert('Please fill out all required fields correctly, check all Terms and Conditions section boxes, and complete the reCAPTCHA.');
                 updateSubmitButton();
                 return;
             }
@@ -689,11 +707,11 @@
             const numDays = parseInt(document.getElementById('num-days').value, 10);
 
             // Apply formatting and calculate end date
-            const formattedPhone = formatPhoneNumberForEmail(rawPhone); // Formatted for email: (XXX)-XXX-XXXX
-            const formattedStartDate = formatDateForDisplay(startDate, true); // 10AM
+            const formattedPhone = formatPhoneNumberForEmail(rawPhone); 
+            const formattedStartDate = formatDateForDisplay(startDate, true); 
             
             const calculatedEndDateStr = calculateEndDate(startDate, numDays);
-            const formattedEndDate = formatDateForDisplay(calculatedEndDateStr, false); // 2 AM
+            const formattedEndDate = formatDateForDisplay(calculatedEndDateStr, false); 
             
             const totalFee = calculateTotalFee(numDays);
 
@@ -702,6 +720,7 @@
             const checkedTermNames = Array.from(sectionCheckboxes)
                 .filter(checkbox => checkbox.checked)
                 .map(checkbox => {
+                    // This map is efficient for generating the readable term name from the checkbox ID
                     if (checkbox.id === 'check-access') return "Access and Use terms.";
                     if (checkbox.id === 'check-cleaning') return "Cleaning and Property Removal terms.";
                     if (checkbox.id === 'check-damages') return "Damages terms.";
@@ -709,7 +728,6 @@
                     if (checkbox.id === 'check-liability') return "Liability terms.";
                     return "Unknown Term.";
                 })
-                // ***MODIFIED HERE TO USE "Acknowledged"***
                 .map(term => `* Acknowledged ${term}`); 
 
             const termsList = checkedTermNames.join('\n');
@@ -737,6 +755,11 @@
             
             // 6. Navigate
             window.location.href = mailtoUrl;
+            
+            // Reset reCAPTCHA after submission attempt
+            if (typeof grecaptcha !== 'undefined') {
+                grecaptcha.reset();
+            }
         });
 
         // Initial check on load (sets min date, checks validation)
