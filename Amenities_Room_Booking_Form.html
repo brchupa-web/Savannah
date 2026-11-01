@@ -809,7 +809,7 @@
             const mailtoRecipient = 'annette.zatrepalek@gmail.com';
             const mailtoCc = 'bruce24444@hotmail.com';
             const mailtoSubject = encodeURIComponent('Amenities Room Booking Request');
-            const mailtoUrl = `mailto:${mailtoRecipient}?subject=${mailtoSubject}&body=${encodedBody}`;
+            const mailtoUrl = `mailto:${mailtoRecipient}?cc=${encodeURIComponent(mailtoCc)}&subject=${mailtoSubject}&body=${encodedBody}`;
             
             // 6. Navigate
             window.location.href = mailtoUrl;
