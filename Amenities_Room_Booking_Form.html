@@ -3,472 +3,239 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
     <title>Amenities Room Booking Form</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    boxShadow: {
+                        'soft': '0 18px 45px rgba(28, 47, 66, 0.10)'
+                    }
+                }
+            }
+        }
+    </script>
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-    <style>
-        /* General Reset and Body Styling */
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            line-height: 1.6; 
-            margin: 0; 
-            padding: 20px;
-            background-color: #f7f9fc; /* Soft, very light blue-grey background */
-            color: #333;
-        }
-
-        /* Container and Structure (Desktop/Default) */
-        .container { 
-            max-width: 750px; 
-            margin: 40px auto; 
-            padding: 40px; 
-            border: none; 
-            background-color: #ffffff; 
-            border-radius: 12px; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.08); /* Softer, deeper shadow */
-        }
-        h1 { 
-            color: #2c3e50; 
-            border-bottom: 3px solid #3498db; /* Primary color separator */
-            padding-bottom: 10px; 
-            margin-bottom: 10px;
-            font-size: 2em;
-            font-weight: 600;
-        }
-        h2 {
-            color: #7f8c8d;
-            font-size: 1.2em;
-            font-weight: 400;
-            margin-top: -10px;
-            margin-bottom: 15px; 
-        }
-        h3, h4 { 
-            color: #34495e; 
-            border-bottom: 1px solid #e0e0e0; 
-            padding-bottom: 5px; 
-            margin-top: 30px; 
-            font-weight: 600;
-        }
-
-        /* Rental Rate Box Styling */
-        .rate-info {
-            background-color: #fffbe6; /* Light yellow background */
-            border: 1px solid #ffeb84;
-            padding: 15px;
-            margin-bottom: 25px;
-            border-radius: 6px;
-            font-size: 0.95em;
-        }
-        .rate-info strong {
-            color: #856404;
-        }
-
-        /* Form Sections */
-        .section { 
-            margin-bottom: 30px; 
-            padding: 25px; 
-            border: 1px solid #e0e0e0; 
-            border-radius: 8px; 
-            background-color: #fefefe; 
-        }
-        .form-group { 
-            margin-bottom: 18px; 
-            display: flex; /* Desktop side-by-side */
-            align-items: center; 
-        }
-        .form-group label { 
-            display: inline-block; 
-            width: 180px; /* Fixed width for desktop */
-            font-weight: 600; 
-            color: #34495e; 
-            min-height: 20px;
-        }
-        .input-wrapper { 
-            flex-grow: 1; 
-        }
-
-        /* Input Fields (Desktop/Default) */
-        .form-group input[type="text"], 
-        .form-group input[type="tel"], 
-        .form-group input[type="email"], 
-        .form-group input[type="date"], 
-        .form-group input[type="number"] { 
-            border: 1px solid #ccc; 
-            padding: 10px 12px; 
-            width: 100%; 
-            box-sizing: border-box; 
-            border-radius: 6px; 
-            transition: all 0.3s ease;
-        }
-        .form-group input[type="date"] {
-            width: 220px; /* Specific desktop width */
-        }
-        .form-group input[type="number"] {
-            width: 120px; /* Specific desktop width */
-        }
-        .form-group input:focus {
-            border-color: #3498db; 
-            box-shadow: 0 0 5px rgba(52, 152, 219, 0.4);
-            outline: none;
-        }
-
-        /* Error Messages and Status Colors */
-        .error-message {
-            color: #e74c3c;
-            font-size: 0.85em;
-            margin-top: 5px;
-            display: none;
-            padding-left: 2px;
-        }
-        .access-info span { 
-            font-weight: 600; 
-            color: #34495e; 
-            background-color: transparent; 
-            padding: 0;
-            border-radius: 0;
-        }
-
-        /* Total Fee Display */
-        .total-fee-display {
-            background-color: #f0f7ff;
-            border-left: 5px solid #3498db;
-            padding: 10px 15px;
-            margin-top: 15px;
-        }
-        .total-fee-display label {
-            color: #3498db;
-            font-weight: 700;
-        }
-        .total-fee-display span {
-            color: #e74c3c;
-            font-size: 1.2em;
-            font-weight: 700;
-        }
-
-        /* Mandatory Fields Status */
-        .mandatory {
-            background-color: #fff8e1; 
-            border-color: #ffc107; 
-        }
-        .mandatory.filled {
-            background-color: #e6ffe6; 
-            border-color: #2ecc71;
-        }
-        .mandatory.invalid {
-            border-color: #e74c3c !important; 
-            background-color: #ffeaea !important; 
-        }
-        
-        /* Terms and Conditions List */
-        .terms-list { 
-            list-style: disc; 
-            margin: 0 0 20px 30px; 
-            font-size: 0.95em; 
-            padding-top: 5px; 
-        }
-        .terms-list li { 
-            margin-bottom: 8px; 
-            padding: 2px 0;
-            color: #555;
-        }
-        .terms-list li strong {
-            color: #c0392b; 
-        }
-
-        /* Section Acknowledgement Checkboxes */
-        .acknowledgement-group {
-            background-color: #f0f7ff; 
-            border: 1px solid #cfe8ff;
-            padding: 12px 18px;
-            margin-bottom: 15px;
-            border-radius: 6px;
-            transition: background-color 0.2s;
-        }
-        .acknowledgement-group:hover {
-            background-color: #e4f1ff;
-        }
-        .acknowledgement-group label {
-            display: flex; 
-            align-items: center;
-            width: auto;
-            font-weight: 700;
-            color: #3498db; 
-            cursor: pointer;
-        }
-        .section-checkbox { 
-            margin-right: 12px; 
-            transform: scale(1.2);
-            accent-color: #3498db; 
-        }
-        .section-checkbox:checked + span {
-            color: #2ecc71; 
-        }
-        /* Warning Note */
-        .warning-note {
-            background-color: #fffbe6; 
-            border: 1px solid #ffeeba;
-            color: #8a6d3b;
-            padding: 15px;
-            margin-bottom: 25px;
-            border-radius: 6px;
-            font-size: 0.95em;
-        }
-
-        /* Submission Button */
-        .submit-group { text-align: center; margin-top: 30px; }
-        .submit-group button { 
-            padding: 14px 30px; 
-            background-color: #3498db; 
-            color: white; 
-            border: none; 
-            border-radius: 6px; 
-            cursor: pointer; 
-            font-size: 1.15em;
-            font-weight: 600;
-            transition: background-color 0.3s, transform 0.1s;
-        }
-        .submit-group button:hover:enabled { 
-            background-color: #2980b9; 
-            transform: translateY(-2px);
-        }
-        .submit-group button:disabled {
-            background-color: #cccccc;
-            color: #999999;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
-
-        /* ================================== */
-        /* MOBILE OPTIMIZATION (Max-width 600px) */
-        /* ================================== */
-        @media (max-width: 600px) {
-            body {
-                padding: 10px;
-            }
-            .container {
-                width: 100%;
-                margin: 10px 0;
-                padding: 15px;
-                box-shadow: none; /* Remove box-shadow for cleaner look on mobile */
-            }
-            h1 {
-                font-size: 1.8em;
-            }
-            h2 {
-                font-size: 1.1em;
-            }
-            h3, h4 {
-                margin-top: 20px;
-            }
-
-            .form-group {
-                flex-direction: column; /* Stack label and input/field */
-                align-items: stretch;
-            }
-            .form-group label {
-                width: auto; /* Label takes full width */
-                margin-bottom: 5px; /* Add space below label */
-            }
-            
-            /* Ensure all inputs take full width on mobile */
-            .form-group input[type="text"], 
-            .form-group input[type="tel"], 
-            .form-group input[type="email"],
-            .form-group input[type="date"], 
-            .form-group input[type="number"] {
-                width: 100% !important; /* Override specific fixed widths */
-            }
-
-            .total-fee-display .form-group {
-                flex-direction: row; /* Keep total fee label and span side-by-side */
-                justify-content: space-between;
-                align-items: center;
-                margin-bottom: 0;
-            }
-            .total-fee-display label {
-                width: auto;
-                margin-bottom: 0;
-            }
-            .total-fee-display span {
-                text-align: right;
-            }
-        }
-    </style>
 </head>
-<body>
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
 
-<div class="container">
-    <h1>Amenities Room Booking Request</h1>
-    <h2>Savannah Estates Condominium Corporation</h2>
-    
-    <div class="rate-info">
-        <h3>Rental Rate Information</h3>
-        <p><strong>First Day Rate:</strong> $100 (Includes a one-time $50 cleaning fee + $50 daily rate)</p>
-        <p><strong>Additional Day Rate:</strong> $50 per day.</p>
-    </div>
-    
-    <form id="bookingForm"> 
-	
-        <div class="section">
-            <h3>Renter Information</h3>
-            <div class="form-group">
-                <label for="name">Full Name:</label>
-                <div class="input-wrapper">
-                    <input type="text" id="name" name="Name" class="mandatory" required>
-                    <div class="error-message" id="name-error"></div>
-                </div>
-            </div>
-            
-            <div class="form-group">
-                <label for="unit-number">Unit Number:</label>
-                <div class="input-wrapper">
-                    <input type="text" id="unit-number" name="Unit_Number" class="mandatory" required style="max-width: 150px;"> 
-                    <div class="error-message" id="unit-number-error">Unit number must be 3 digits between 100 and 420.</div>
-                </div>
-            </div>
-            
-            <div class="form-group">
-                <label for="phone">Phone Number:</label>
-                <div class="input-wrapper">
-                    <input type="tel" id="phone" name="Phone_Number" class="mandatory" required placeholder="(XXX)-XXX-XXXX">
-                    <div class="error-message" id="phone-error">Please enter a valid 10-digit phone number.</div>
-                </div>
-            </div>
-            
-            <div class="form-group">
-                <label for="email">Email Address:</label>
-                <div class="input-wrapper">
-                    <input type="email" id="email" class="mandatory" required>
-                    <div class="error-message" id="email-error">Please enter a valid email address.</div>
-                </div>
-            </div>
-        </div>
+<main class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
+    <header class="mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-800 to-sky-800 px-6 py-8 text-white shadow-soft sm:px-9 sm:py-10">
+        <p class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-sky-100/80">Savannah Estates Condominium Corporation</p>
+        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">Amenities Room Booking Request</h1>
+        <p class="mt-4 max-w-2xl text-sm leading-6 text-sky-50/90 sm:text-base">Complete the form below to request the amenities room. Your booking is not confirmed until it has been approved.</p>
+    </header>
 
-        <div class="section">
-            <h3>Booking Details</h3>
-            
-            <div class="form-group">
-                <label for="start-date">Rental Start Date:</label>
-                <div class="input-wrapper">
-                    <input type="date" id="start-date" name="Rental_Start_Date" class="mandatory" required>
-                    <div class="error-message" id="start-date-error">Please select a start date (today or later).</div>
+    <p class="mb-6 text-sm text-slate-600"><span class="font-bold text-red-600">*</span> All form fields and terms acknowledgements are required before you can submit your request.</p>
+
+    <form id="bookingForm" class="space-y-6">
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="renter-heading">
+            <div class="mb-6 flex items-start gap-3 sm:gap-4">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 font-extrabold text-sky-800" aria-hidden="true">1</span>
+                <div>
+                    <h2 id="renter-heading" class="text-xl font-bold text-slate-800">Renter Information</h2>
+                    <p class="mt-1 text-sm text-slate-500">Tell us who is making the booking request.</p>
                 </div>
-            </div>
-            
-            <div class="form-group">
-                <label for="num-days">Number of Days:</label>
-                <div class="input-wrapper">
-                    <input type="number" id="num-days" name="Number_of_Days" class="mandatory" required min="1" value="1" style="max-width: 120px;">
-                    <div class="error-message" id="num-days-error">Must book for at least 1 day.</div>
-                </div>
-            </div>
-            
-            <div class="form-group access-info">
-                <label>Access Period:</label>
-                <span id="access-hours-display">Select start date and number of days to view access period.</span>
-            </div>
-            <div class="form-group access-info">
-                <label>Quiet Hours:</label>
-                <span>Begin at 11:00 p.m. each night.</span>
             </div>
 
-            <div class="total-fee-display">
-                <div class="form-group">
-                    <label>Calculated Total Fee:</label>
-                    <span id="total-fee">$100.00</span>
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <label for="name" class="mb-2 block text-sm font-semibold text-slate-700">Full Name <span class="text-red-600">*</span></label>
+                    <input type="text" id="name" name="Name" class="mandatory block min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-4 focus:ring-sky-100" required autocomplete="name">
+                    <div class="error-message mt-1.5 hidden text-sm font-medium text-red-600" id="name-error"></div>
+                </div>
+
+                <div>
+                    <label for="unit-number" class="mb-2 block text-sm font-semibold text-slate-700">Unit Number <span class="text-red-600">*</span></label>
+                    <input type="text" id="unit-number" name="Unit_Number" class="mandatory block min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-4 focus:ring-sky-100" required inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="unit-number-error">
+                    <div class="error-message mt-1.5 hidden text-sm font-medium text-red-600" id="unit-number-error">Unit number must be 3 digits between 100 and 420.</div>
+                </div>
+
+                <div>
+                    <label for="phone" class="mb-2 block text-sm font-semibold text-slate-700">Phone Number <span class="text-red-600">*</span></label>
+                    <input type="tel" id="phone" name="Phone_Number" class="mandatory block min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-4 focus:ring-sky-100" required placeholder="(306)-555-0123" autocomplete="tel" aria-describedby="phone-error">
+                    <div class="error-message mt-1.5 hidden text-sm font-medium text-red-600" id="phone-error">Please enter a valid 10-digit phone number.</div>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label for="email" class="mb-2 block text-sm font-semibold text-slate-700">Email Address <span class="text-red-600">*</span></label>
+                    <input type="email" id="email" class="mandatory block min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-4 focus:ring-sky-100" required autocomplete="email" placeholder="name@example.com" aria-describedby="email-error">
+                    <div class="error-message mt-1.5 hidden text-sm font-medium text-red-600" id="email-error">Please enter a valid email address.</div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <div class="section">
-            <h3>Terms and Conditions (Required Acknowledgment)</h3>
-            
-            <p class="warning-note">Please check the box for each section below to confirm your understanding and agreement with the terms listed.</p>
-
-            <h4>Access and Use</h4>
-            <ul class="terms-list">
-                <li>The renter has exclusive use of the amenities room during the access hours listed above.</li>
-                <li>All activities must respect quiet hours starting at 11:00 p.m.</li>
-                <li>The room must be vacated no later than 2:00 a.m.</li>
-                <li><strong>Sleeping or remaining in the amenities room overnight is strictly prohibited.</strong></li>
-            </ul>
-            <div class="acknowledgement-group">
-                <label for="check-access">
-                    <input type="checkbox" id="check-access" class="section-checkbox" required> 
-                    <span>I acknowledge and agree to the Access and Use terms.</span>
-                </label>
-            </div>
-						
-            <h4>Cleaning and Property Removal</h4>
-            <ul class="terms-list">
-                <li>The renter must remove all personal belongings at the end of the rental period.</li>
-                <li>The renter must leave the room in clean, orderly condition.</li>
-                <li>Additional cleaning costs may be charged to the renter if the room is not left in suitable condition.</li>
-            </ul>
-            <div class="acknowledgement-group">
-                <label for="check-cleaning">
-                    <input type="checkbox" id="check-cleaning" class="section-checkbox" required> 
-                    <span>I acknowledge and agree to the Cleaning and Property Removal terms.</span>
-                </label>
-            </div>
-						
-            <h4>Damages</h4>
-            <ul class="terms-list">
-                <li>The renter accepts full responsibility for any damage to the amenities room, its furnishings, or equipment during the rental period.</li>
-                <li>All repair costs will be assessed back to the unit owner renting the room.</li>
-            </ul>
-            <div class="acknowledgement-group">
-                <label for="check-damages">
-                    <input type="checkbox" id="check-damages" class="section-checkbox" required> 
-                    <span>I acknowledge and agree to the Damages terms.</span>
-                </label>
-            </div>
-						
-            <h4>Compliance With Condo Rules</h4>
-            <ul class="terms-list">
-                <li>All condominium bylaws, rules, and policies remain in effect during the rental.</li>
-                <li>Any violation may result in immediate termination of the rental and possible fines to the unit owner.</li>
-            </ul>
-            <div class="acknowledgement-group">
-                <label for="check-rules">
-                    <input type="checkbox" id="check-rules" class="section-checkbox" required> 
-                    <span>I acknowledge and agree to the Compliance With Condo Rules terms.</span>
-                </label>
-            </div>
-						
-						
-            <h4>Liability</h4>
-            <ul class="terms-list">
-                <li>The condominium corporation is not responsible for lost, stolen, or damaged personal property.</li>
-                <li>The renter assumes full responsibility for guests and their conduct.</li>
-            </ul>
-			<div class="acknowledgement-group">
-				<label for="check-liability">
-                    <input type="checkbox" id="check-liability" class="section-checkbox" required> 
-                    <span>I acknowledge and agree to the Liability terms.</span>
-				</label>
-			</div>
-        </div>
-
-        <div class="section">
-            <h3>Submission</h3>
-            
-            <div class="form-group" style="justify-content: center; margin-bottom: 25px;">
-                <div class="g-recaptcha" 
-                     data-sitekey="6LdwpyosAAAAAEMepik8lSUvlgy7nEvt3c7tJZ4j" 
-                     data-callback="recaptchaCallback">
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="booking-heading">
+            <div class="mb-6 flex items-start gap-3 sm:gap-4">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 font-extrabold text-sky-800" aria-hidden="true">2</span>
+                <div>
+                    <h2 id="booking-heading" class="text-xl font-bold text-slate-800">Booking Details</h2>
+                    <p class="mt-1 text-sm text-slate-500">Select the first day of your booking and the number of days required.</p>
                 </div>
             </div>
-            
-			<div class="warning-note">
-				Clicking "Submit" will open your computer's email program (e.g., Outlook, Gmail) with the completed form details. <strong>You will then need to send this email</strong> to the Amenities Room Booking Coordinator for approval.
-			</div>
-				
-            <div class="submit-group">
-                <button type="submit" id="submitButton" disabled>Submit Booking Request for Approval</button>
+
+            <div class="mb-6 grid gap-4 sm:grid-cols-2" aria-label="Rental rates">
+                <div class="rounded-2xl border border-sky-200 bg-sky-50 p-4 sm:p-5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">First day</span>
+                    <div class="mt-1 flex items-baseline gap-2">
+                        <strong class="text-3xl font-bold tracking-tight text-slate-800">$100</strong>
+                    </div>
+                    <p class="mt-2 text-sm leading-6 text-slate-600">Includes the $50 daily rental rate and one-time $50 cleaning fee.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Each additional day</span>
+                    <div class="mt-1 flex items-baseline gap-2">
+                        <strong class="text-3xl font-bold tracking-tight text-slate-800">$50</strong>
+                    </div>
+                    <p class="mt-2 text-sm leading-6 text-slate-600">Daily rental rate for each additional day booked.</p>
+                </div>
             </div>
-        </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="start-date" class="mb-2 block text-sm font-semibold text-slate-700">Rental Start Date <span class="text-red-600">*</span></label>
+                    <input type="date" id="start-date" name="Rental_Start_Date" class="mandatory block min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-800 shadow-sm outline-none transition focus:border-sky-500 focus:ring-4 focus:ring-sky-100" required aria-describedby="start-date-error">
+                    <div class="error-message mt-1.5 hidden text-sm font-medium text-red-600" id="start-date-error">Please select a start date (today or later).</div>
+                </div>
+
+                <div>
+                    <label for="num-days" class="mb-2 block text-sm font-semibold text-slate-700">Number of Days <span class="text-red-600">*</span></label>
+                    <input type="number" id="num-days" name="Number_of_Days" class="mandatory block min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-800 shadow-sm outline-none transition focus:border-sky-500 focus:ring-4 focus:ring-sky-100" required min="1" value="1" inputmode="numeric" aria-describedby="num-days-error">
+                    <div class="error-message mt-1.5 hidden text-sm font-medium text-red-600" id="num-days-error">Must book for at least 1 day.</div>
+                </div>
+            </div>
+
+            <div class="mt-6 grid gap-4 sm:grid-cols-[1.5fr_0.8fr]" aria-live="polite">
+                <div class="rounded-xl border border-sky-200 bg-sky-50 p-4 sm:p-5">
+                    <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">Access period</span>
+                    <span id="access-hours-display" class="mt-1 block font-semibold leading-6 text-slate-800">Select start date and number of days to view access period.</span>
+                </div>
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 sm:p-5">
+                    <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">Total rental fee</span>
+                    <span id="total-fee" class="mt-1 block text-3xl font-bold tracking-tight text-emerald-700">$100.00</span>
+                </div>
+            </div>
+            <p class="mt-4 text-sm leading-6 text-slate-600"><strong class="font-semibold text-slate-700">Quiet hours:</strong> Begin at 11:00 p.m. each night. The room must be vacated by 2:00 a.m.</p>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="terms-heading">
+            <div class="mb-6 flex items-start gap-3 sm:gap-4">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 font-extrabold text-sky-800" aria-hidden="true">3</span>
+                <div>
+                    <h2 id="terms-heading" class="text-xl font-bold text-slate-800">Terms and Conditions</h2>
+                    <p class="mt-1 text-sm text-slate-500">Please review and acknowledge each section.</p>
+                </div>
+            </div>
+
+            <div class="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">Each acknowledgement below is required before the booking request can be submitted.</div>
+
+            <div class="space-y-4">
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
+                    <h3 class="text-base font-bold text-slate-800">Access and Use</h3>
+                    <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600">
+                        <li>The renter has exclusive use of the amenities room during the access hours listed above.</li>
+                        <li>All activities must respect quiet hours starting at 11:00 p.m.</li>
+                        <li>The room must be vacated no later than 2:00 a.m.</li>
+                        <li><strong class="font-semibold text-red-700">Sleeping or remaining in the amenities room overnight is strictly prohibited.</strong></li>
+                    </ul>
+                    <label for="check-access" class="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-sm font-semibold leading-6 text-sky-900 transition hover:bg-sky-100">
+                        <input type="checkbox" id="check-access" class="section-checkbox mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 text-sky-700 focus:ring-sky-500" required>
+                        <span>I acknowledge and agree to the Access and Use terms.</span>
+                    </label>
+                </div>
+
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
+                    <h3 class="text-base font-bold text-slate-800">Cleaning and Property Removal</h3>
+                    <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600">
+                        <li>The renter must remove all personal belongings at the end of the rental period.</li>
+                        <li>The renter must leave the room in clean, orderly condition.</li>
+                        <li>Additional cleaning costs may be charged to the renter if the room is not left in suitable condition.</li>
+                    </ul>
+                    <label for="check-cleaning" class="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-sm font-semibold leading-6 text-sky-900 transition hover:bg-sky-100">
+                        <input type="checkbox" id="check-cleaning" class="section-checkbox mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 text-sky-700 focus:ring-sky-500" required>
+                        <span>I acknowledge and agree to the Cleaning and Property Removal terms.</span>
+                    </label>
+                </div>
+
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
+                    <h3 class="text-base font-bold text-slate-800">Damages</h3>
+                    <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600">
+                        <li>The renter accepts full responsibility for any damage to the amenities room, its furnishings, or equipment during the rental period.</li>
+                        <li>All repair costs will be assessed back to the unit owner renting the room.</li>
+                    </ul>
+                    <label for="check-damages" class="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-sm font-semibold leading-6 text-sky-900 transition hover:bg-sky-100">
+                        <input type="checkbox" id="check-damages" class="section-checkbox mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 text-sky-700 focus:ring-sky-500" required>
+                        <span>I acknowledge and agree to the Damages terms.</span>
+                    </label>
+                </div>
+
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
+                    <h3 class="text-base font-bold text-slate-800">Compliance With Condo Rules</h3>
+                    <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600">
+                        <li>All condominium bylaws, rules, and policies remain in effect during the rental.</li>
+                        <li>Any violation may result in immediate termination of the rental and possible fines to the unit owner.</li>
+                    </ul>
+                    <label for="check-rules" class="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-sm font-semibold leading-6 text-sky-900 transition hover:bg-sky-100">
+                        <input type="checkbox" id="check-rules" class="section-checkbox mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 text-sky-700 focus:ring-sky-500" required>
+                        <span>I acknowledge and agree to the Compliance With Condo Rules terms.</span>
+                    </label>
+                </div>
+
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
+                    <h3 class="text-base font-bold text-slate-800">Liability</h3>
+                    <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600">
+                        <li>The condominium corporation is not responsible for lost, stolen, or damaged personal property.</li>
+                        <li>The renter assumes full responsibility for guests and their conduct.</li>
+                    </ul>
+                    <label for="check-liability" class="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-sm font-semibold leading-6 text-sky-900 transition hover:bg-sky-100">
+                        <input type="checkbox" id="check-liability" class="section-checkbox mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 text-sky-700 focus:ring-sky-500" required>
+                        <span>I acknowledge and agree to the Liability terms.</span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="submission-heading">
+            <div class="mb-6 flex items-start gap-3 sm:gap-4">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 font-extrabold text-sky-800" aria-hidden="true">4</span>
+                <div>
+                    <h2 id="submission-heading" class="text-xl font-bold text-slate-800">Submit Your Request</h2>
+                    <p class="mt-1 text-sm text-slate-500">Complete the security check, then submit the booking request.</p>
+                </div>
+            </div>
+
+            <div class="my-5 flex justify-center overflow-x-auto">
+                <div class="g-recaptcha"
+                     data-sitekey="6LdwpyosAAAAAEMepik8lSUvlgy7nEvt3c7tJZ4j"
+                     data-callback="recaptchaCallback"
+                     data-expired-callback="recaptchaCallback"
+                     data-error-callback="recaptchaCallback">
+                </div>
+            </div>
+
+            <div class="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
+                Clicking <strong class="font-bold">Submit Booking Request</strong> will open your computer's email program with the completed booking details. You must send that email for the request to be received.
+            </div>
+
+            <div id="requirementsStatus" class="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-4" role="status" aria-live="polite">
+                <div class="flex items-start gap-3">
+                    <div class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-100 text-sm font-extrabold text-amber-800" aria-hidden="true">!</div>
+                    <div>
+                        <p id="requirementsStatusTitle" class="font-bold text-amber-950">Still required before you can submit:</p>
+                        <ul id="outstandingRequirements" class="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-amber-900"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <p class="mb-5 text-center text-sm leading-6 text-slate-500">The submit button becomes available once all required fields are complete, each terms section is acknowledged, and reCAPTCHA is complete.</p>
+
+            <button type="submit" id="submitButton" disabled class="min-h-13 w-full rounded-xl bg-sky-700 px-5 py-3.5 text-base font-extrabold text-white shadow-md transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none">Submit Booking Request for Approval</button>
+            <p class="mt-4 text-center text-xs leading-5 text-slate-500">Submitting this form creates an email request. It does not automatically confirm the booking.</p>
+        </section>
     </form>
-</div>
+</main>
 
 <script>
     // Variables used to securely connect the global reCAPTCHA callback to the local update function
@@ -486,6 +253,9 @@
         const mandatoryFields = document.querySelectorAll('.mandatory');
         const sectionCheckboxes = document.querySelectorAll('.section-checkbox'); 
         const submitButton = document.getElementById('submitButton');
+        const requirementsStatus = document.getElementById('requirementsStatus');
+        const requirementsStatusTitle = document.getElementById('requirementsStatusTitle');
+        const outstandingRequirements = document.getElementById('outstandingRequirements');
         const form = document.getElementById('bookingForm');
         
         const startDateInput = document.getElementById('start-date');
@@ -662,8 +432,8 @@
             }
             
             if (!value || !isValid) {
-                field.classList.add('invalid');
-                field.classList.remove('filled');
+                field.classList.add('border-red-400', 'bg-red-50');
+                field.classList.remove('border-emerald-300', 'bg-emerald-50');
                 if (errorElement) {
                     if (!value) {
                         errorElement.style.display = 'none';
@@ -673,45 +443,90 @@
                 }
                 return false;
             } else if (isValid) {
-                field.classList.add('filled');
-                field.classList.remove('invalid');
+                field.classList.add('border-emerald-300', 'bg-emerald-50');
+                field.classList.remove('border-red-400', 'bg-red-50');
                 if (errorElement) errorElement.style.display = 'none';
             }
             return isValid;
         }
 
-        // Global check to enable/disable the submit button
+        // Human-readable names used in the live "Still required" summary.
+        const requiredFieldLabels = {
+            'name': 'Full Name',
+            'unit-number': 'Unit Number',
+            'phone': 'Phone Number',
+            'email': 'Email Address',
+            'start-date': 'Rental Start Date',
+            'num-days': 'Number of Days'
+        };
+
+        const acknowledgementLabels = {
+            'check-access': 'Access and Use acknowledgement',
+            'check-cleaning': 'Cleaning and Property Removal acknowledgement',
+            'check-damages': 'Damages acknowledgement',
+            'check-rules': 'Compliance With Condo Rules acknowledgement',
+            'check-liability': 'Liability acknowledgement'
+        };
+
+        function renderOutstandingRequirements(items) {
+            outstandingRequirements.innerHTML = '';
+
+            if (items.length === 0) {
+                requirementsStatus.classList.remove('border-amber-200', 'bg-amber-50');
+                requirementsStatus.classList.add('border-emerald-200', 'bg-emerald-50');
+                requirementsStatusTitle.classList.remove('text-amber-950');
+                requirementsStatusTitle.classList.add('text-emerald-900');
+                requirementsStatusTitle.textContent = 'Everything required is complete.';
+                return;
+            }
+
+            requirementsStatus.classList.remove('border-emerald-200', 'bg-emerald-50');
+            requirementsStatus.classList.add('border-amber-200', 'bg-amber-50');
+            requirementsStatusTitle.classList.remove('text-emerald-900');
+            requirementsStatusTitle.classList.add('text-amber-950');
+            requirementsStatusTitle.textContent = items.length === 1
+                ? '1 item is still required before you can submit:'
+                : `${items.length} items are still required before you can submit:`;
+
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                outstandingRequirements.appendChild(li);
+            });
+        }
+
+        // Global check to enable/disable the submit button and identify anything still outstanding.
         function updateSubmitButton() {
+            const outstanding = [];
             let allFieldsValid = true;
-            
-            // 1. Check all mandatory text/number/date fields
+
+            // 1. Check all mandatory text/number/date fields.
             mandatoryFields.forEach(field => {
                 if (!checkField(field)) {
                     allFieldsValid = false;
+                    outstanding.push(requiredFieldLabels[field.id] || 'Required field');
                 }
             });
 
-            // 2. Check all section acknowledgement checkboxes
+            // 2. Check all section acknowledgement checkboxes.
             let allTermsChecked = true;
             sectionCheckboxes.forEach(checkbox => {
                 if (!checkbox.checked) {
                     allTermsChecked = false;
+                    outstanding.push(acknowledgementLabels[checkbox.id] || 'Terms acknowledgement');
                 }
             });
-            
-            // 3. CHECK RECAPTCHA STATUS
+
+            // 3. Check reCAPTCHA status.
             let recaptchaSolved = false;
             if (typeof grecaptcha !== 'undefined' && grecaptcha.getResponse().length !== 0) {
                 recaptchaSolved = true;
-            }
-
-
-            // Enable if all fields are valid AND all terms sections are checked AND reCAPTCHA is solved
-            if (allFieldsValid && allTermsChecked && recaptchaSolved) {
-                submitButton.disabled = false;
             } else {
-                submitButton.disabled = true;
+                outstanding.push('Security check (reCAPTCHA)');
             }
+
+            renderOutstandingRequirements(outstanding);
+            submitButton.disabled = !(allFieldsValid && allTermsChecked && recaptchaSolved);
         }
         
         // Expose the function so the global recaptchaCallback can use it
